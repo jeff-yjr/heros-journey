@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1110">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Hero's Journey</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main class="app">
+    <aside class="protocol-notice" id="protocolNotice" hidden>
+      <div>
+        <strong>Video playback needs the local app server</strong>
+        <span>You opened this page as a file, which YouTube blocks from embedding. Launch <code>Start Hero's Journey.command</code> instead.</span>
+      </div>
+      <a href="http://127.0.0.1:4173">Open local app</a>
+    </aside>
+
+    <nav class="topbar">
+      <a class="brand" href="#" aria-label="Hero's Journey home">
+        <span class="brand-mark">HJ</span>
+        <span>
+          <strong>Hero's Journey</strong>
+          <small>Life, but legendary.</small>
+        </span>
+      </a>
+      <div class="nav-actions">
+        <span class="day-label" id="dateLine"></span>
+        <button class="icon-button" id="exportJson" type="button" title="Export save" aria-label="Export save">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 15v5h14v-5"/></svg>
+        </button>
+        <button class="icon-button" id="importJson" type="button" title="Import save" aria-label="Import save">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0 4 4m-4-4L8 7M5 9v11h14V9"/></svg>
+        </button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+    </nav>
+
+    <section class="hero-panel">
+      <div class="avatar-wrap">
+        <div class="avatar">
+          <span class="avatar-crown"></span>
+          <span class="avatar-face">Y</span>
+        </div>
+        <span class="online-dot" title="Ready for adventure"></span>
+      </div>
+      <div class="hero-identity">
+        <div class="eyebrow">Your character</div>
+        <h1 id="heroName">Everyday Hero</h1>
+        <p id="heroTitle">Novice of New Beginnings</p>
+      </div>
+      <div class="level-block">
+        <span class="level-badge" id="levelBadge">LVL 1</span>
+        <div class="xp-copy"><strong id="xpText">0 / 100 XP</strong><span>Next level</span></div>
+        <div class="xp-track"><span id="xpBar"></span></div>
+      </div>
+      <div class="hero-currency">
+        <span class="coin"></span>
+        <strong id="goldCount">0</strong>
+        <small>gold</small>
+      </div>
+    </section>
+
+    <div class="dashboard">
+      <aside class="sidebar">
+        <section class="card coach-card">
+          <span class="eyebrow">Current campaign</span>
+          <h2>Build the Foundation</h2>
+          <p>Week 1 focuses on showing up, moving quietly, and learning the exercises. No maximum-effort sessions yet.</p>
+          <div class="coach-facts">
+            <span><strong>Goal</strong> Fat loss + fitness</span>
+            <span><strong>Run</strong> Wed or Thu, 6 km</span>
+            <span><strong>Check-in</strong> 10:30 pm</span>
+          </div>
+        </section>
+
+        <section class="card checkin-card">
+          <div class="section-heading compact">
+            <div><span class="eyebrow">Daily campfire</span><h2>Quick check-in</h2></div>
+            <span class="save-state" id="checkinState">Not logged</span>
+          </div>
+          <form id="checkinForm">
+            <div class="check-row">
+              <label for="stepsInput">Steps</label>
+              <input id="stepsInput" inputmode="numeric" type="number" min="0" step="100" placeholder="e.g. 7200">
+            </div>
+            <div class="check-row">
+              <label for="sleepInput">Sleep</label>
+              <div class="input-suffix"><input id="sleepInput" inputmode="decimal" type="number" min="0" max="24" step="0.5" placeholder="7"><span>hrs</span></div>
+            </div>
+            <div class="check-row">
+              <label for="weightInput">Weight</label>
+              <div class="input-suffix"><input id="weightInput" inputmode="decimal" type="number" min="30" max="250" step="0.1" placeholder="optional"><span>kg</span></div>
+            </div>
+            <div class="shoulder-check">
+              <span>Right shoulder</span>
+              <div class="segmented" id="shoulderInput">
+                <button type="button" data-value="okay">Okay</button>
+                <button type="button" data-value="weird">Weird</button>
+                <button type="button" data-value="painful">Painful</button>
+              </div>
+            </div>
+            <button class="primary-wide" type="submit">Save today's check-in</button>
+          </form>
+        </section>
+
+        <section class="card stats-card">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Character</span>
+              <h2>Core stats</h2>
+            </div>
+            <span class="power-score" id="powerScore">0 PWR</span>
+          </div>
+          <div class="stats-list" id="statsList"></div>
+        </section>
+
+        <section class="card streak-card">
+          <div class="streak-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2s1 4-2 7c-2-2-2-4-2-4s-5 4-5 10a8 8 0 0 0 16 0c0-4-2-7-4-9 0 3-1 5-3 6 1-5 0-8 0-10Z"/></svg>
+          </div>
+          <div><strong id="bestStreak">0 day streak</strong><span>Keep the flame alive</span></div>
+        </section>
+
+        <section class="card weekly-card">
+          <div class="section-heading compact">
+            <div><span class="eyebrow">Momentum</span><h2>This week</h2></div>
+            <strong id="weeklyPercent">0%</strong>
+          </div>
+          <div class="week-grid" id="weekGrid"></div>
+          <p id="weeklyMessage">Every quest begins with one step.</p>
+        </section>
+      </aside>
+
+      <section class="quest-board">
+        <div class="board-heading">
+          <div>
+            <span class="eyebrow">Fitness campaign</span>
+            <h2>Today's training</h2>
+          </div>
+          <span class="week-pill">Week 1</span>
+        </div>
+
+        <section class="today-workout" id="todayWorkout">
+          <div class="workout-copy">
+            <span class="eyebrow" id="todayWorkoutType">Strength day</span>
+            <h3 id="todayWorkoutTitle">Beginner low-impact workout</h3>
+            <p id="todayWorkoutDescription"></p>
+            <div class="workout-meta" id="todayWorkoutMeta"></div>
+          </div>
+          <div class="workout-actions">
+            <button class="video-button" id="todayVideoLink" type="button">Start follow-along</button>
+            <button class="complete-workout" id="completeWorkout" type="button">Mark complete</button>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-title">
+            <div><span class="eyebrow">Your route</span><h2>Week 1 training map</h2></div>
+            <span id="fitnessWeekProgress">0 of 4 key sessions</span>
+          </div>
+          <div class="training-map" id="trainingMap"></div>
+        </section>
+
+        <section class="section-block video-library">
+          <div class="section-title">
+            <div><span class="eyebrow">Guided training</span><h2>Follow-along library</h2></div>
+          </div>
+          <div class="video-grid">
+            <article class="video-card primary-video">
+              <button class="video-preview" type="button" data-video-id="gC_L9qAHVJ8" data-video-title="30-minute beginner low-impact workout">
+                <img src="https://i.ytimg.com/vi/gC_L9qAHVJ8/hqdefault.jpg" alt="" loading="lazy">
+                <span class="play-seal" aria-hidden="true"></span>
+                <span class="sr-only">Play 30-minute beginner low-impact workout</span>
+              </button>
+              <div class="video-card-copy">
+                <span class="video-label">Main workout</span>
+                <h3>30-minute beginner low impact</h3>
+                <p>Use Monday and Friday. Mostly standing, quiet, and easy to follow.</p>
+                <button class="watch-here" type="button" data-video-id="gC_L9qAHVJ8" data-video-title="30-minute beginner low-impact workout">Watch here</button>
+              </div>
+            </article>
+            <article class="video-card">
+              <button class="video-preview" type="button" data-video-id="HGjODSbiVPc" data-video-title="20-minute low-impact cardio workout">
+                <img src="https://i.ytimg.com/vi/HGjODSbiVPc/hqdefault.jpg" alt="" loading="lazy">
+                <span class="play-seal" aria-hidden="true"></span>
+                <span class="sr-only">Play 20-minute low-impact cardio workout</span>
+              </button>
+              <div class="video-card-copy">
+                <span class="video-label">Optional Saturday</span>
+                <h3>20-minute low-impact cardio</h3>
+                <p>Move gently in Week 1. Form matters more than keeping pace.</p>
+                <button class="watch-here" type="button" data-video-id="HGjODSbiVPc" data-video-title="20-minute low-impact cardio workout">Watch here</button>
+              </div>
+            </article>
+          </div>
+          <div class="safety-banner">
+            <strong>Shoulder rule</strong>
+            <p>Skip push-ups, planks, or any movement that recreates the strange right-shoulder feeling. Keep arm movements small. Persistent pain, weakness, or reduced normal movement needs assessment by a doctor or physiotherapist.</p>
+          </div>
+        </section>
+
+        <section class="section-block food-section">
+          <div class="section-title">
+            <div><span class="eyebrow">Provision log</span><h2>Today's food</h2></div>
+            <span id="mealCount">0 meals logged</span>
+          </div>
+          <div class="plate-guide">
+            <div class="plate-visual" aria-label="Healthy plate: half vegetables and fruit, quarter protein, quarter rice or noodles">
+              <span class="plate-half">½<br><small>veg + fruit</small></span>
+              <span class="plate-quarter protein">¼<br><small>protein</small></span>
+              <span class="plate-quarter carbs">¼<br><small>rice/noodles</small></span>
+            </div>
+            <div>
+              <h3>Photograph first, improve one thing</h3>
+              <p>At hawker centres: aim for extra vegetables, a palm-sized protein, less rice or noodles, less gravy, and water or an unsweetened drink.</p>
+            </div>
+          </div>
+          <form class="meal-form" id="mealForm">
+            <label class="photo-picker" for="mealPhoto">
+              <input id="mealPhoto" type="file" accept="image/*" capture="environment">
+              <span class="photo-plus">+</span>
+              <strong>Add meal photo</strong>
+              <small>Photo is compressed and saved on this device</small>
+            </label>
+            <div class="meal-note-wrap">
+              <label for="mealNote">What was it?</label>
+              <textarea id="mealNote" rows="3" maxlength="180" placeholder="Chicken rice, extra egg, less sauce..."></textarea>
+              <button class="primary-wide" type="submit">Log this meal</button>
+            </div>
+          </form>
+          <div class="photo-preview" id="photoPreview" hidden></div>
+          <div class="meal-log" id="mealLog"></div>
+        </section>
+
+        <div class="board-heading habits-heading">
+          <div>
+            <span class="eyebrow">Supporting habits</span>
+            <h2>Daily quests</h2>
+          </div>
+          <button class="new-quest-button" id="openQuestForm" type="button"><span>+</span> New quest</button>
+        </div>
+        <section class="daily-challenge" id="dailyChallenge">
+          <div class="challenge-seal">2X</div>
+          <div><span class="eyebrow">Daily challenge</span><h3>Complete 3 quests</h3><p>Build momentum and earn bonus gold.</p></div>
+          <div class="challenge-progress"><strong id="challengeCount">0 / 3</strong><div class="mini-track"><span id="challengeBar"></span></div></div>
+          <div class="challenge-reward"><span class="coin small"></span> +25</div>
+        </section>
+
+        <div class="quest-toolbar">
+          <div class="tabs" role="tablist" aria-label="Quest filter">
+            <button class="tab active" data-filter="all" type="button">All quests</button>
+            <button class="tab" data-filter="open" type="button">In progress</button>
+            <button class="tab" data-filter="done" type="button">Completed</button>
+          </div>
+          <span id="questSummary">0 quests</span>
+        </div>
+
+        <div class="quest-list" id="questList"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="quest-dialog" id="questDialog">
+    <form class="quest-form" id="questForm">
+      <div class="dialog-heading">
+        <div><span class="eyebrow">Accept a mission</span><h2>Create new quest</h2></div>
+        <button class="close-button" id="closeQuestForm" type="button" aria-label="Close">x</button>
+      </div>
+      <label for="questName">What will you accomplish?</label>
+      <input id="questName" name="questName" maxlength="60" placeholder="Go for a 30 minute run" required>
+      <div class="form-grid">
+        <div>
+          <label for="questStat">Stat</label>
+          <select id="questStat" name="questStat">
+            <option value="strength">Strength</option>
+            <option value="wisdom">Wisdom</option>
+            <option value="vitality">Vitality</option>
+            <option value="focus">Focus</option>
+            <option value="spirit">Spirit</option>
+          </select>
+        </div>
+        <div>
+          <label for="questDifficulty">Difficulty</label>
+          <select id="questDifficulty" name="questDifficulty">
+            <option value="easy">Easy - 10 XP</option>
+            <option value="medium" selected>Medium - 20 XP</option>
+            <option value="hard">Hard - 35 XP</option>
+            <option value="epic">Epic - 50 XP</option>
+          </select>
+        </div>
+      </div>
+      <label for="questGoal">Schedule</label>
+      <select id="questGoal" name="questGoal">
+        <option value="daily">Every day</option>
+        <option value="weekdays">Weekdays</option>
+        <option value="weekends">Weekends</option>
+      </select>
+      <div class="dialog-actions">
+        <button class="text-button" id="cancelQuestForm" type="button">Cancel</button>
+        <button class="new-quest-button" type="submit">Accept quest</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="workout-dialog" id="workoutDialog">
+    <div class="workout-player-shell">
+      <div class="dialog-heading">
+        <div><span class="eyebrow">Follow along</span><h2 id="workoutPlayerTitle">Workout video</h2></div>
+        <button class="close-button" id="closeWorkoutPlayer" type="button" aria-label="Close workout video">x</button>
+      </div>
+      <div class="workout-player" id="workoutPlayer"></div>
+      <div class="player-footer">
+        <p>Move at your own pace. Stop any movement that recreates the unusual right-shoulder feeling.</p>
+        <a id="youtubeFallback" href="#" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
